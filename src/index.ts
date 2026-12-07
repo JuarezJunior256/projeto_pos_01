@@ -1,6 +1,10 @@
 import { openai } from "./clients/openai";
+import { ContextWindow } from "./contextWindow";
 import { generateWithCritique } from "./utils/generateWithCritique";
+import { summarizeHistory } from "./utils/summarizeHistory";
 import { withRetry } from "./utils/withRetry";
+
+const contextWindow = new ContextWindow();
 
 const PERSONAS = {
   juridico:
@@ -30,46 +34,15 @@ async function chatWithPersona(
 ) {
   await withRetry(async () => {
     const systemPrompt = PERSONAS[persona];
-    const response = await generateWithCritique(systemPrompt, question);
+    contextWindow.addUserMessage(question);
+    const response = await generateWithCritique(systemPrompt, contextWindow);
+    contextWindow.addAssistantMessage(response);
     console.log(
       `\n\nResposta do ChatGPT com persona ${persona.toLocaleUpperCase()}:\n\n${response}`,
     );
-
-    // const response = await openai.chat.completions.create({
-    //   model: "gpt-4o-mini",
-    //   messages: [
-    //     {
-    //       role: "system",
-    //       content: PERSONAS[persona],
-    //     },
-    //     {
-    //       role: "user",
-    //       content: question,
-    //     },
-    //   ],
-    //   stream: false,
-    // });
-
-    // const content = response.choices[0]?.message?.content ?? "";
-    // if (content.length > 0) {
-    //   console.log(content);
-    // }
-    // TRECHO PARA TESTE DE STREAMING DE RESPOSTA DO CHATGPT
-    // for await (const chunk of response) {
-    //   const content = chunk.choices[0]?.delta?.content ?? "";
-
-    //   if (content.length > 0) {
-    //     process.stdout.write(content);
-    //   }
-    // }
   });
 }
 
-// await chatWithPersona(
-//   "juridico",
-//   "Analise o seguinte contrato e identifique possíveis riscos legais ou cláusulas que possam ser problemáticas: " +
-//     contract,
-// );
 await chatWithPersona(
   "juridico",
   contractAnalysisPrompt({
@@ -78,3 +51,9 @@ await chatWithPersona(
     levelOfDetail: "high",
   }),
 );
+
+await chatWithPersona("juridico", "qual foi minha primeira pergunta");
+
+console.log("*".repeat(50));
+await summarizeHistory(contextWindow);
+console.log("*".repeat(50));

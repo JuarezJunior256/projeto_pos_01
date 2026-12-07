@@ -1,8 +1,8 @@
 import { openai } from "../clients/openai";
-import { IHistory } from "./type";
+import { IMessage } from "./type";
 
 export async function streamResponse(
-  history: IHistory[],
+  history: IMessage[],
   system = "Você é um assistente útil e prestativo.",
 ): Promise<string> {
   let fullResponse = "";

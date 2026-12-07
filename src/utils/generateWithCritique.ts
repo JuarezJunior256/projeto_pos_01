@@ -1,9 +1,10 @@
 import { openai } from "../clients/openai";
+import { ContextWindow } from "../contextWindow";
 import { withRetry } from "./withRetry";
 
 export async function generateWithCritique(
   system: string,
-  prompt: string,
+  conv: ContextWindow,
 ): Promise<string> {
   //step 1: generate initial response
   const draft = await withRetry(async () => {
@@ -14,10 +15,7 @@ export async function generateWithCritique(
           role: "system",
           content: system,
         },
-        {
-          role: "user",
-          content: prompt,
-        },
+        ...conv.getMessages(),
       ],
       stream: false,
     });

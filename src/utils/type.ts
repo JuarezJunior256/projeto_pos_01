@@ -1,6 +1,6 @@
-type IHistory = {
+type IMessage = {
   role: "user" | "assistant" | "system";
   content: string;
 };
 
-export { IHistory };
+export { IMessage };
